@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Day's Diet | MediPulse</title>
+  <link rel="stylesheet" href="css/styles.css?v=26">
+  <script src="js/app.js?v=48" defer></script>
+</head>
+<body data-page="diet">
+  <header class="app-header" data-app-header></header>
+  <main class="workspace-main master-main">
+    <div class="breadcrumb"><a href="dashboard.html">Workspace</a><span>/</span><span>Events</span><span>/</span><span>Day's Diet</span></div>
+    <div class="page-title-row"><div><span class="eyebrow">HEALTH EVENTS</span><h1>Day's Diet</h1><p>Record foods and estimate a daily calorie range.</p></div></div>
+    <p class="master-access-note" data-diet-access hidden>View-only access. Only Patient profiles can add, edit or delete records.</p>
+    <section class="card symptom-card" data-diet-form-card hidden>
+      <h2 data-diet-heading>Add day's diet</h2>
+      <form class="symptom-form" data-diet-form novalidate>
+        <label class="form-field">Date<input type="date" name="dietDate" required></label>
+        <div data-diet-items></div>
+        <button type="button" class="button button-secondary button-compact" data-diet-add>Add food</button>
+        <label class="form-field">Notes<textarea name="notes" maxlength="2000"></textarea></label>
+        <p data-diet-total></p><p class="form-error" data-diet-error role="alert" hidden></p>
+        <div class="symptom-actions"><button type="button" class="button button-secondary" data-diet-cancel hidden>Cancel</button><button type="submit" class="button button-primary">Save day's diet</button></div>
+      </form>
+    </section>
+    <section class="card directory-card">
+      <div class="directory-heading"><div><h2>Diet history</h2><p>Most recent first.</p></div><span data-diet-count></span></div>
+      <div class="data-table-wrap"><table class="data-table"><thead><tr><th>DATE</th><th>FOODS</th><th>ESTIMATED KCAL</th><th>NOTES</th><th>ACTIONS</th></tr></thead><tbody data-diet-body></tbody></table>
+      <div class="empty-state" data-diet-empty hidden><b>No diet entries yet</b></div></div>
+    </section>
+    <p class="prototype-callout"><b>Prototype note:</b> Estimates vary with preparation and portions. Not clinical or dietary advice. Records are stored in this browser only.</p>
+  </main>
+  <footer class="app-footer"><span>MediPulse · Demonstration prototype</span><span>Sample data only · Not for clinical use</span></footer>
+  <div class="toast-region" aria-live="polite"></div>
+</body>
+</html>

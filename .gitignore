@@ -1,0 +1,7 @@
+node_modules/
+.env
+.env.*
+!.env.example
+npm-debug.log*
+medipulse-vitals-export*.json
+medipulse-master-export*.json

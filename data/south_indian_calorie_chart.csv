@@ -1,0 +1,67 @@
+Category,Food,Serving,Minimum kcal,Maximum kcal
+Breakfast,Idli,1 medium,55,65
+Breakfast,Plain dosa,1 medium,120,140
+Breakfast,Masala dosa,1 medium,250,320
+Breakfast,Rava dosa,1 medium,180,220
+Breakfast,Uthappam,1 medium,180,220
+Breakfast,Ven pongal,1 cup (200 g),250,300
+Breakfast,Rava upma,1 cup,180,220
+Breakfast,Vegetable upma,1 cup,180,220
+Breakfast,Poori,1 piece,100,120
+Breakfast,Chapati,1 medium,100,120
+Breakfast,Medu vada,1 piece,130,160
+Breakfast,Appam,1 piece,100,120
+Breakfast,Puttu,1 cup,180,220
+Breakfast,Adai,1 medium,150,180
+Breakfast,Pesarattu,1 medium,150,180
+Accompaniments,Sambar,½ cup,50,70
+Accompaniments,Coconut chutney,2 tbsp,60,80
+Accompaniments,Tomato chutney,2 tbsp,25,40
+Accompaniments,Mint chutney,2 tbsp,20,30
+Accompaniments,Idli podi,1 tbsp,35,50
+Lunch,Cooked white rice,1 cup (150 g),190,210
+Lunch,Brown rice cooked,1 cup,210,220
+Lunch,Sambar,1 cup,100,130
+Lunch,Rasam,1 cup,40,60
+Lunch,Vatha kuzhambu,½ cup,80,120
+Lunch,Mor kuzhambu,½ cup,70,100
+Lunch,Vegetable poriyal,½ cup,70,100
+Lunch,Beans/carrot poriyal,½ cup,70,90
+Lunch,Keerai masiyal,½ cup,60,90
+Lunch,Vegetable kootu,½ cup,90,120
+Lunch,Avial,½ cup,100,130
+Lunch,Curd,½ cup,70,90
+Lunch,Curd rice,1 cup,200,250
+Lunch,Lemon rice,1 cup,250,300
+Lunch,Tamarind rice,1 cup,280,330
+Lunch,Potato fry,½ cup,130,170
+Lunch,Appalam,1 piece,35,50
+Lunch,Pickle,1 tbsp,15,30
+Dinner,Idli,2 medium,110,130
+Dinner,Plain dosa,1 medium,120,140
+Dinner,Wheat dosa,1 medium,120,150
+Dinner,Ragi dosa,1 medium,120,160
+Dinner,Chapati,2 medium,200,240
+Dinner,Phulka,2 medium,160,200
+Dinner,Idiyappam,2 pieces,140,180
+Dinner,Vegetable sevai,1 cup,200,250
+Dinner,Vegetable uthappam,1 medium,180,220
+Dinner,Adai,1 medium,150,180
+Dinner,Vegetable soup,1 cup,60,100
+Dinner,Vegetable kurma,½ cup,100,150
+Dinner,Dal,½ cup,100,130
+Dinner,Paneer curry,½ cup,150,200
+Beverages,Filter coffee with milk and sugar,100 ml,50,70
+Beverages,Filter coffee without sugar,100 ml,25,40
+Beverages,Tea with milk and sugar,100 ml,40,60
+Beverages,Tea without sugar,100 ml,15,25
+Beverages,Green tea without sugar,1 cup,0,3
+Beverages,Black coffee without sugar,1 cup,2,5
+Beverages,Buttermilk (neer mor),200 ml,30,50
+Beverages,Tender coconut water,200 ml,35,45
+Beverages,Fresh lime juice without sugar,200 ml,10,20
+Beverages,Lime juice with sugar,200 ml,80,100
+Beverages,Fresh orange juice,200 ml,90,100
+Beverages,Sugarcane juice,200 ml,120,160
+Beverages,Badam milk,200 ml,150,220
+Beverages,Plain milk,200 ml,120,140

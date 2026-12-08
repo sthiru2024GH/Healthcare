@@ -3,7 +3,7 @@
 **Documentation Version:** `v4.9.0-Master`  
 **Target design goals:** HIPAA-aligned controls · HL7 FHIR R4 · LOINC / SNOMED-CT alignment · TLS 1.3
 
-> **Prototype status:** This document describes the intended architecture, not deployed or certified capabilities. The browser-only prototype in this directory has no backend, real authentication, encryption, audit service, NTP synchronization, WebRTC, or validated clinical decision support. It is not HIPAA compliant and must not be used with real credentials, protected health information, or for clinical care. See `README.md` for local run instructions and limitations.
+> **Prototype status:** This document describes the intended architecture, not deployed or certified capabilities. The app still stores its data in the browser. An optional Node.js presenter server provides a single shared access gate, but no patient authentication, patient authorization, database-backed API, audit service, NTP synchronization, WebRTC, or validated clinical decision support. It is not HIPAA compliant and must not be used with protected health information or for clinical care. Do not enter real credentials in the unverified demo profile; use a separate random presenter password. See `README.md` for run instructions and limitations.
 
 ---
 
@@ -42,7 +42,7 @@ D:\Healthcare\
 
 **Group masters (14):** Practice type, Specialization, User profile, Facility type, Facilities, Tests, Health parameters, Limit bands, Vital categories, Vitals, Symptoms, Symptom diagnostic tests, Intervention method, Practitioners.
 
-**Event entities (local storage, key `medipulse-demo-v1`):**
+**Event entities (current browser implementation, local storage key `medipulse-demo-v1`):**
 
 | Collection | Key fields |
 | :--- | :--- |
@@ -60,7 +60,7 @@ D:\Healthcare\
 | `stockReceipts` | patient, opening-stock medicine, receipt date/time, quantity, and snapshots of receipt-unit conversion |
 
 **Referential rules.**
-- *Master lock:* a master record in use cannot be edited or deleted until the detail records using its key are removed (Facility, Test, Parameter, Vital, Practitioner, Facility type, Prescription and diagnosis links).
+- *Master lock:* referenced masters cannot be deleted or have identity, relationships, status, or interpretation-sensitive values changed; selected descriptive text fields remain editable. See `README.md` for the precise fields. Prescription and diagnosis links remain protected.
 - No future-dated entries; no default date window on lists.
 - Patients can close or reopen prescriptions without removing their linked history. The schedule uses the latest prescription per practitioner; if it is closed, no older prescription is automatically resumed.
 - Every record offers View, Edit, Delete.
@@ -68,6 +68,8 @@ D:\Healthcare\
 **Limit bands (answers the staggered-range question).** The staggered tier model in section 5 is implemented as optional child rows in `limitBands`, one row per tier, attached to a parameter or vital. Matching is by value (lower inclusive, upper exclusive), sex, and age derived from the patient's Date of birth. The first active match is shown as a coloured badge (Normal green, Borderline amber, Abnormal orange, Critical red) in the Vitals and Lab Tests forms and lists. The free-text limit columns from the CSVs are display-only and are not parsed.
 
 **Inventory and reporting.** Opening stock, unlinked medicine receipts, safety-stock estimates, abnormal results, vital and lab trends, and multi-parameter lab comparisons are implemented in the prototype. Stock estimates use entered records and medication logs; they are not a physical inventory ledger or clinical recommendation. See `README.md` for the calculation rules and limitations.
+
+**PostgreSQL groundwork.** The first versioned SQL migrations are in `database/migrations`; they define patients, core reference masters, prescriptions, vitals, and lab results. They are schema groundwork only: the browser app still reads and writes local storage, and the initial schema does not yet cover login credentials, interventions, symptoms, inpatient encounters, or inventory. See `database/README.md` for application order and the mapping from existing prototype IDs.
 
 ---
 
@@ -228,7 +230,7 @@ Ideal for continuous gradient risk factors (e.g., Total Cholesterol, LDL, hs-CRP
 ## 6. Action Matrix: Standardized CRUD (A / E / D / V)
 
 The prototype applies this role rule to every master directory and the tests/parameters studio:
-- **Patient profile:** `[ + Add (A) ]`, `[ ✏️ Edit (E) ]`, and `[ 🗑️ Delete (D) ]` are available. Edit and delete are blocked while detail records use the master record's key (master lock).
+- **Patient profile:** `[ + Add (A) ]`, `[ ✏️ Edit (E) ]`, and `[ 🗑️ Delete (D) ]` are available. Referenced masters cannot be deleted, and only selected descriptive fields can be edited (see section 1a).
 - **All other profiles:** `[ 👁️ View (V) ]` only. Create, edit, and delete controls are not shown and mutation handlers reject those actions.
 
 This is a client-side prototype rule only. A production implementation must enforce authorization on the server for every operation; the demo role selector and browser storage are not an authentication or security boundary.

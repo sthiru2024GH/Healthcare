@@ -6,6 +6,18 @@
   const PROFILES_KEY = "medipulse-demo-profiles-v1";
   const avatarColors = ["", "avatar-peach", "avatar-blue", "avatar-green", "avatar-rose", "avatar-lilac"];
   const groups = {
+    calorieChart: {
+      label: "Calorie chart", icon: "CC", prefix: "CAL",
+      columns: [["category", "Category"], ["name", "Food"], ["serving", "Serving"], ["caloriesMin", "Minimum kcal"], ["caloriesMax", "Maximum kcal"], ["status", "Status"]],
+      fields: [
+        { key: "category", label: "Category", required: true },
+        { key: "name", label: "Food", required: true },
+        { key: "serving", label: "Serving", required: true },
+        { key: "caloriesMin", label: "Minimum kcal", type: "number", required: true },
+        { key: "caloriesMax", label: "Maximum kcal", type: "number", required: true },
+        { key: "status", label: "Status", type: "select", options: ["Active", "Draft", "Staged"] }
+      ]
+    },
     practiceTypes: {
       label: "Practice type", icon: "PT", prefix: "PRAC",
       columns: [["name", "Practice type"], ["description", "Description"], ["specializations", "Specializations"], ["status", "Status"]],
@@ -172,6 +184,8 @@
   }
 
   const seed = {
+    calorieChart: [],
+    dietDays: [],
     practiceTypes: [
       { id: "PRAC-ALLO-01", name: "Allopathy", description: "Modern evidence-based medicine", status: "Active" },
       { id: "PRAC-AYUR-02", name: "Ayurveda", description: "Traditional Indian system of medicine", status: "Active" },
@@ -268,6 +282,8 @@
       else if (!Array.isArray(parsed.interventionReports)) throw new Error("Saved intervention report data is invalid.");
       if (parsed.ipdEncounters === undefined) parsed.ipdEncounters = [];
       else if (!Array.isArray(parsed.ipdEncounters)) throw new Error("Saved admission data is invalid.");
+      if (parsed.dietDays === undefined) parsed.dietDays = [];
+      else if (!Array.isArray(parsed.dietDays)) throw new Error("Saved diet data is invalid.");
       return parsed;
     } catch (error) {
       if (error instanceof SyntaxError || error instanceof TypeError || error instanceof Error) {
@@ -371,9 +387,9 @@
       <a class="brand brand-small" href="dashboard.html"><span class="brand-symbol">✳</span><span>MediPulse</span></a>
       <nav class="app-nav" aria-label="Clinical workspace navigation">
         <a href="dashboard.html" class="${current === "dashboard.html" ? "is-current" : ""}">Workspace</a>
-        <div class="nav-menu"><button class="nav-menu-trigger" type="button">Groups master <span class="nav-caret">⌄</span></button><div class="nav-dropdown"><a href="groups-master.html">All directories</a><a href="groups-master.html?group=practiceTypes">Practice types</a><a href="groups-master.html?group=prescriptionTypes">Prescription type</a><a href="groups-master.html?group=specializations">Specializations</a><a href="groups-master.html?group=userProfiles">User profiles</a><a href="groups-master.html?group=facilityTypes">Facility types</a><a href="groups-master.html?group=facilities">Facilities</a><a href="groups-master.html?group=tests">Tests</a><a href="groups-master.html?group=parameters">Health parameters</a><a href="groups-master.html?group=limitBands">Limit bands</a><a href="groups-master.html?group=vitals">Vitals</a><a href="groups-master.html?group=symptoms">Symptoms</a><a href="groups-master.html?group=interventionMethods">Intervention Method</a>${patientGroupLink}</div></div>
+        <div class="nav-menu"><button class="nav-menu-trigger" type="button">Groups master <span class="nav-caret">⌄</span></button><div class="nav-dropdown"><a href="groups-master.html">All directories</a><a href="groups-master.html?group=calorieChart">Calorie chart</a><a href="groups-master.html?group=practiceTypes">Practice types</a><a href="groups-master.html?group=prescriptionTypes">Prescription type</a><a href="groups-master.html?group=specializations">Specializations</a><a href="groups-master.html?group=userProfiles">User profiles</a><a href="groups-master.html?group=facilityTypes">Facility types</a><a href="groups-master.html?group=facilities">Facilities</a><a href="groups-master.html?group=tests">Tests</a><a href="groups-master.html?group=parameters">Health parameters</a><a href="groups-master.html?group=limitBands">Limit bands</a><a href="groups-master.html?group=vitals">Vitals</a><a href="groups-master.html?group=symptoms">Symptoms</a><a href="groups-master.html?group=interventionMethods">Intervention Method</a>${patientGroupLink}</div></div>
         ${patientLinks}
-        <div class="nav-menu"><button class="nav-menu-trigger" type="button">Events <span class="nav-caret">⌄</span></button><div class="nav-dropdown"><a href="symptoms.html">Symptoms</a><a href="prescriptions.html">Prescriptions</a><a href="dashboard.html">Medications</a><a href="vitals.html">Vitals</a><a href="labtests.html">Lab Tests</a><a href="interventions.html">Interventions</a><a href="inpatient.html">In-Patient Admissions</a></div></div>
+        <div class="nav-menu"><button class="nav-menu-trigger" type="button">Events <span class="nav-caret">⌄</span></button><div class="nav-dropdown"><a href="symptoms.html">Symptoms</a><a href="prescriptions.html">Prescriptions</a><a href="dashboard.html">Medications</a><a href="days-diet.html">Day's Diet</a><a href="vitals.html">Vitals</a><a href="labtests.html">Lab Tests</a><a href="interventions.html">Interventions</a><a href="inpatient.html">In-Patient Admissions</a></div></div>
         <div class="nav-menu"><button class="nav-menu-trigger" type="button">Reports <span class="nav-caret">⌄</span></button><div class="nav-dropdown"><a href="dashboard.html">Timeline chart</a><a href="dashboard.html">Trends</a><a href="safety-stock.html">Stocks — Safety stock</a></div></div>
                 <div class="nav-menu"><button class="nav-menu-trigger${page === "analytics" || page === "abnormal" || page === "advanced-analytics" ? " is-current" : ""}" type="button">Analytics <span class="nav-caret">⌄</span></button><div class="nav-dropdown"><a href="analytics.html">Trends</a><a href="advanced-analytics.html">Advanced Analytics</a><a href="abnormal.html">Abnormal results</a></div></div>
                 <a href="dashboard.html">Help</a>
@@ -489,7 +505,7 @@
     if (field === "specializations") return `${relatedCount(groupKey, record)} linked`;
     if (field === "vitalCount") return `${relatedCount(groupKey, record)} bound`;
     if (field === "parameterCount") return `${relatedCount(groupKey, record)} bound`;
-    return htmlEscape(record[field] || "—");
+    return htmlEscape(record[field] ?? "—");
   }
 
   function renderGroups() {
@@ -590,7 +606,8 @@
 
   function openRecordDialog(mode, record) {
     if (mode !== "view" && !requirePatientProfile()) return;
-    if (mode === "edit" && blockIfInUse(activeGroup, record, "edit")) return;
+    const locked = mode === "edit" && masterUsage(activeGroup, record.id).count > 0;
+    if (locked && !editableMasterFields(activeGroup).length && blockIfInUse(activeGroup, record, "edit")) return;
     const definition = groups[activeGroup];
     const dialog = document.querySelector("[data-record-dialog]");
     const form = document.querySelector("[data-record-form]");
@@ -602,14 +619,14 @@
     editingRecordId = record?.id || null;
     const readOnly = mode === "view";
     heading.textContent = mode === "add" ? `Add ${definition.label.toLowerCase()}` : mode === "view" ? `View ${definition.label.toLowerCase()}` : `Edit ${definition.label.toLowerCase()}`;
-    desc.textContent = readOnly ? `Record details · ${record.id}` : mode === "add" ? "Enter the record details below." : "Update the fields below. The record ID will remain unchanged.";
+    desc.textContent = readOnly ? `Record details · ${record.id}` : mode === "add" ? "Enter the record details below." : locked ? "This record is in use. Only descriptive fields can be changed." : "Update the fields below. The record ID will remain unchanged.";
     document.querySelector("[data-dialog-kicker]").textContent = definition.label.toUpperCase() + " DIRECTORY";
     document.querySelector("[data-record-submit]").textContent = mode === "add" ? "Save record" : "Save changes";
     document.querySelector("[data-record-submit]").closest("button").hidden = readOnly;
     error.hidden = true;
     // New parameters start in the category chosen in the filter.
     const values = record || (mode === "add" && activeGroup === "parameters" ? { testId: document.querySelector("[data-category-select]")?.value || "" } : mode === "add" && activeGroup === "tests" ? { testSubgroup: document.querySelector("[data-test-subgroup-filter]")?.value === "Interventional" ? "Interventional" : "Clinical" } : undefined);
-    fields.innerHTML = definition.fields.map(field => makeField(field, field.key === "testSubgroup" ? values?.testSubgroup || "Clinical" : values?.[field.key], readOnly || (activeGroup === "tests" && mode === "edit" && field.key === "testSubgroup"))).join("");
+    fields.innerHTML = definition.fields.map(field => makeField(field, field.key === "testSubgroup" ? values?.testSubgroup || "Clinical" : values?.[field.key], readOnly || (locked && !editableMasterFields(activeGroup).includes(field.key)) || (activeGroup === "tests" && mode === "edit" && field.key === "testSubgroup"))).join("");
     if (activeGroup === "practitioners" && !readOnly) linkSpecializationToPractice(fields, record?.specializationId);
     if (readOnly) {
       fields.insertAdjacentHTML("beforeend", makeField({ key: "recordId", label: "Record ID" }, record.id, true));
@@ -627,6 +644,7 @@
     const live = item => item.status !== "Deleted";
     const rules = {
       practiceTypes: () => [["specializations", state.specializations.filter(item => item.practiceId === id && live(item))], ["practitioners", state.practitioners.filter(item => item.practiceId === id && live(item))], ["intervention methods", state.interventionMethods.filter(item => item.practiceId === id && live(item))], ["prescription types", state.prescriptionTypes.filter(item => (item.practiceIds || []).includes(id) && live(item))]],
+      calorieChart: () => [["diet entries", state.dietDays.filter(day => day.items.some(item => item.foodId === id))]],
       specializations: () => [["practitioners", state.practitioners.filter(item => item.specializationId === id && live(item))]],
       facilityTypes: () => [["facilities", state.facilities.filter(item => item.facilityTypeId === id && live(item))]],
       facilities: () => [["lab test records", state.labResults.filter(item => item.facilityId === id)], ["intervention reports", state.interventionReports.filter(item => item.facilityId === id)], ["inpatient admissions", state.ipdEncounters.filter(item => item.facilityId === id)]],
@@ -650,6 +668,30 @@
     return true;
   }
 
+  function editableMasterFields(groupKey) {
+    const fields = {
+      practiceTypes: ["description"],
+      specializations: ["clinicalScope"],
+      userProfiles: ["description"],
+      facilityTypes: ["description", "capabilities"],
+      tests: ["description"],
+      parameters: ["significance"],
+      vitals: ["significance"],
+      symptomTests: ["purpose"]
+    };
+    return fields[groupKey] || [];
+  }
+
+  function restrictMasterChanges(groupKey, record, data) {
+    if (!masterUsage(groupKey, record.id).count) return data;
+    const allowed = editableMasterFields(groupKey);
+    if (Object.keys(data).some(key => !allowed.includes(key))) {
+      showToast("This record is in use. Only descriptive fields can be changed.", true);
+      return null;
+    }
+    return data;
+  }
+
   function deleteRecord(id) {
     if (!requirePatientProfile()) return;
     const record = state[activeGroup].find(item => item.id === id);
@@ -671,14 +713,20 @@
     if (!requirePatientProfile()) return;
     const form = event.currentTarget;
     if (!form.reportValidity()) return;
-    const data = Object.fromEntries(new FormData(form).entries());
+    let data = Object.fromEntries(new FormData(form).entries());
+    const existing = editingRecordId ? state[activeGroup].find(item => item.id === editingRecordId) : null;
+    const locked = existing && masterUsage(activeGroup, existing.id).count > 0;
+    if (locked) {
+      data = restrictMasterChanges(activeGroup, existing, data);
+      if (!data) return;
+    }
     if (activeGroup === "tests" && !editingRecordId && !["Clinical", "Interventional"].includes(data.testSubgroup)) {
       const error = document.querySelector("[data-record-error]");
       error.textContent = "Select a valid test subgroup.";
       error.hidden = false;
       return;
     }
-    if (activeGroup === "prescriptionTypes") {
+    if (activeGroup === "prescriptionTypes" && !locked) {
       data.practiceIds = new FormData(form).getAll("practiceIds");
       const error = document.querySelector("[data-record-error]");
       if (!data.practiceIds.length || data.practiceIds.some(id => !state.practiceTypes.some(item => item.id === id && item.status !== "Deleted"))) {
@@ -701,10 +749,17 @@
     }
     const numericFields = groups[activeGroup].fields.filter(field => field.type === "number").map(field => field.key);
     for (const field of numericFields) {
+      if (!(field in data)) continue;
       if (data[field] !== "") data[field] = Number(data[field]);
       else delete data[field];
     }
-    if (activeGroup === "practitioners") {
+    if (activeGroup === "calorieChart" && !locked && (!Number.isFinite(data.caloriesMin) || !Number.isFinite(data.caloriesMax) || data.caloriesMin < 0 || data.caloriesMax < data.caloriesMin || !data.name.trim() || !data.category.trim() || !data.serving.trim())) {
+      const error = document.querySelector("[data-record-error]");
+      error.textContent = "Enter a category, food, serving and valid calorie range (minimum at least zero, maximum no less than minimum).";
+      error.hidden = false;
+      return;
+    }
+    if (activeGroup === "practitioners" && !locked) {
       const spec = state.specializations.find(item => item.id === data.specializationId);
       if (!spec || spec.practiceId !== data.practiceId) {
         const error = document.querySelector("[data-record-error]");
@@ -713,9 +768,7 @@
         return;
       }
     }
-    const existing = editingRecordId ? state[activeGroup].find(item => item.id === editingRecordId) : null;
-    if (existing && blockIfInUse(activeGroup, existing, "edit")) return;
-    if (activeGroup === "limitBands") {
+    if (activeGroup === "limitBands" && !locked) {
       const error = document.querySelector("[data-record-error]");
       const has = value => value !== undefined;
       const problem = !has(data.lower) && !has(data.upper) ? "Enter a lower limit, an upper limit, or both."
@@ -746,6 +799,22 @@
   const CATALOG_URL = "data/master_health_parameters_reference_limits.csv";
   const CATALOG_COLUMNS = ["Category", "Parameter Name", "Standard Unit", "Male Reference Limits", "Female Reference Limits", "Clinical Significance"];
 
+  function updateImportedMaster(groupKey, record, values, counts) {
+    if (!masterUsage(groupKey, record.id).count) {
+      Object.assign(record, values);
+      return;
+    }
+    const allowed = editableMasterFields(groupKey);
+    for (const [key, value] of Object.entries(values)) {
+      if (allowed.includes(key)) record[key] = value;
+      else if ((record[key] ?? "") !== value) counts.protected++;
+    }
+  }
+
+  function warnProtectedImport(counts) {
+    if (counts.protected) showToast(`${counts.protected} changes to protected fields on in-use records were not imported.`, true);
+  }
+
   function parseCsv(text) {
     const rows = [];
     let row = [];
@@ -772,6 +841,39 @@
     return rows;
   }
 
+  async function ensureCalorieChart() {
+    if (state.calorieChartVersion === 1) return true;
+    try {
+      const response = await fetch("data/south_indian_calorie_chart.csv", { cache: "no-store" });
+      if (!response.ok) throw new Error(`HTTP ${response.status}`);
+      const rows = parseCsv(await response.text());
+      const header = rows.shift();
+      if (!header || header.join(",") !== "Category,Food,Serving,Minimum kcal,Maximum kcal") throw new Error("Invalid calorie chart header.");
+      const records = rows.map((row, index) => {
+        const [category, name, serving, min, max] = row;
+        const caloriesMin = Number(min), caloriesMax = Number(max);
+        if (row.length !== 5 || !category || !name || !serving || min === "" || max === "" || !Number.isFinite(caloriesMin) || !Number.isFinite(caloriesMax) || caloriesMin < 0 || caloriesMax < caloriesMin) throw new Error(`Invalid calorie chart row ${index + 2}.`);
+        return { id: `CAL-SEED-${String(index + 1).padStart(3, "0")}`, category, name, serving, caloriesMin, caloriesMax, status: "Active" };
+      });
+      if (!records.length) throw new Error("The calorie chart is empty.");
+      if (state.calorieChartVersion === 1) return true;
+      const previous = state.calorieChart;
+      const existing = new Set(previous.map(item => item.id));
+      state.calorieChart = [...previous, ...records.filter(item => !existing.has(item.id))];
+      state.calorieChartVersion = 1;
+      if (!saveState()) {
+        state.calorieChart = previous;
+        delete state.calorieChartVersion;
+        return false;
+      }
+      return true;
+    } catch (error) {
+      console.error("Unable to load the calorie chart.", error);
+      showToast("The calorie chart could not be loaded. Check the server and reload.", true);
+      return false;
+    }
+  }
+
   // Upserts categories (as tests) and parameters from the master CSV; returns counts.
   function importCatalog(text) {
     const rows = parseCsv(text);
@@ -779,7 +881,7 @@
     const missing = CATALOG_COLUMNS.filter(column => !header.includes(column));
     if (missing.length) throw new Error(`The CSV is missing these columns: ${missing.join(", ")}.`);
     const col = Object.fromEntries(CATALOG_COLUMNS.map(column => [column, header.indexOf(column)]));
-    const counts = { categories: 0, added: 0, updated: 0 };
+    const counts = { categories: 0, added: 0, updated: 0, protected: 0 };
     for (const row of rows) {
       const get = column => (row[col[column]] ?? "").trim();
       const category = get("Category");
@@ -793,7 +895,7 @@
       }
       const values = { unit: get("Standard Unit"), maleLimits: get("Male Reference Limits"), femaleLimits: get("Female Reference Limits"), significance: get("Clinical Significance") };
       const existing = state.parameters.find(item => item.testId === test.id && item.name.toLowerCase() === name.toLowerCase() && item.status !== "Deleted");
-      if (existing) { Object.assign(existing, values); counts.updated++; }
+      if (existing) { updateImportedMaster("parameters", existing, values, counts); counts.updated++; }
       else { state.parameters.push({ id: createId("PARAM"), testId: test.id, name, ...values, status: "Active" }); counts.added++; }
     }
     state.catalogVersion = CATALOG_VERSION;
@@ -807,8 +909,9 @@
     try {
       const response = await fetch(CATALOG_URL, { cache: "no-store" });
       if (!response.ok) throw new Error(`HTTP ${response.status}`);
-      importCatalog(await response.text());
+      const counts = importCatalog(await response.text());
       if (!saveState()) throw new Error("save failed");
+      warnProtectedImport(counts);
       return true;
     } catch (error) {
       console.error("Unable to load the master health parameters CSV.", error);
@@ -831,7 +934,7 @@
     const missing = VITALS_COLUMNS.filter(column => !header.includes(column));
     if (missing.length) throw new Error(`The CSV is missing these columns: ${missing.join(", ")}.`);
     const col = Object.fromEntries(VITALS_COLUMNS.map(column => [column, header.indexOf(column)]));
-    const counts = { categories: 0, added: 0, updated: 0 };
+    const counts = { categories: 0, added: 0, updated: 0, protected: 0 };
     for (const row of rows) {
       const get = column => (row[col[column]] ?? "").trim();
       const category = get("Category");
@@ -845,7 +948,7 @@
       }
       const values = { unit: get("Standard Unit"), maleLimits: get("Adult Male Limits"), femaleLimits: get("Adult Female Limits"), thresholds: get("Target / Clinical Thresholds"), significance: get("Clinical Significance") };
       const existing = state.vitals.find(item => item.vitalCategoryId === parent.id && item.name.toLowerCase() === name.toLowerCase() && item.status !== "Deleted");
-      if (existing) { Object.assign(existing, values); counts.updated++; }
+      if (existing) { updateImportedMaster("vitals", existing, values, counts); counts.updated++; }
       else { state.vitals.push({ id: createId("VITAL"), vitalCategoryId: parent.id, name, ...values, status: "Active" }); counts.added++; }
     }
     state.vitalsVersion = VITALS_VERSION;
@@ -854,13 +957,14 @@
 
   async function ensureVitals() {
     if (state.vitalsVersion === VITALS_VERSION) return false;
-    const backup = { vitalCategories: state.vitalCategories, vitals: state.vitals };
+    const backup = structuredClone({ vitalCategories: state.vitalCategories, vitals: state.vitals, vitalsVersion: state.vitalsVersion });
     try {
       const response = await fetch(VITALS_URL, { cache: "no-store" });
       if (!response.ok) throw new Error(`HTTP ${response.status}`);
       // Upsert only, so existing vital ids (used by logged readings) stay stable.
-      importVitals(await response.text());
+      const counts = importVitals(await response.text());
       if (!saveState()) throw new Error("save failed");
+      warnProtectedImport(counts);
       return true;
     } catch (error) {
       console.error("Unable to load the daily vitals CSV.", error);
@@ -881,6 +985,7 @@
         if (!saveState()) throw new Error("The browser could not save the imported data.");
         renderGroups();
         showToast(`Imported: ${counts.added} added, ${counts.updated} updated, ${counts.categories} new ${counts.categories === 1 ? "category" : "categories"}.`);
+        warnProtectedImport(counts);
       } catch (error) {
         Object.assign(state, snapshot);
         showToast(error.message, true);
@@ -900,7 +1005,7 @@
     const missing = SYMPTOMS_COLUMNS.filter(column => !header.includes(column));
     if (missing.length) throw new Error(`The CSV is missing these columns: ${missing.join(", ")}.`);
     const col = Object.fromEntries(SYMPTOMS_COLUMNS.map(column => [column, header.indexOf(column)]));
-    const counts = { categories: 0, added: 0, updated: 0 };
+    const counts = { categories: 0, added: 0, updated: 0, protected: 0 };
     for (const row of rows) {
       const get = column => (row[col[column]] ?? "").trim();
       const symptomName = get("Symptom / Presentation");
@@ -914,7 +1019,7 @@
       }
       const values = { category: get("Category"), purpose: get("Primary Purpose / Indication") };
       const existing = state.symptomTests.find(item => item.symptomId === symptom.id && item.name.toLowerCase() === name.toLowerCase() && item.status !== "Deleted");
-      if (existing) { Object.assign(existing, values); counts.updated++; }
+      if (existing) { updateImportedMaster("symptomTests", existing, values, counts); counts.updated++; }
       else { state.symptomTests.push({ id: createId("SYTS"), symptomId: symptom.id, name, ...values, status: "Active" }); counts.added++; }
     }
     state.symptomsVersion = SYMPTOMS_VERSION;
@@ -972,6 +1077,7 @@
         if (document.body.dataset.page === "tests") renderTests(document.querySelector("[data-test-search]").value);
         else renderGroups();
         showToast(`Imported: ${counts.added} added, ${counts.updated} updated, ${counts.categories} new ${counts.categories === 1 ? "category" : "categories"}.`);
+        warnProtectedImport(counts);
       } catch (error) {
         Object.assign(state, snapshot);
         showToast(error.message, true);
@@ -1044,9 +1150,9 @@
       </article>`).join("");
   }
 
-  function makeParameterFields(parameter, disabled) {
+  function makeParameterFields(parameter, disabled, locked) {
     const fields = groups.parameters.fields.map(field => field.key === "testId" ? { ...field, label: "Bound category" } : field);
-    return fields.map(field => makeField(field, parameter?.[field.key], disabled)).join("");
+    return fields.map(field => makeField(field, parameter?.[field.key], disabled || (locked && !editableMasterFields("parameters").includes(field.key)))).join("");
   }
 
   function openParameterDialog(mode, parameter) {
@@ -1054,12 +1160,14 @@
     const dialog = document.querySelector("[data-parameter-dialog]");
     const form = document.querySelector("[data-parameter-form]");
     const readOnly = mode === "view";
+    const locked = mode === "edit" && masterUsage("parameters", parameter.id).count > 0;
     editingRecordId = parameter?.id || null;
     document.querySelector("#parameter-dialog-title").textContent = mode === "add" ? "Add parameter" : mode === "view" ? "View parameter" : "Edit parameter";
     document.querySelector("[data-parameter-submit]").textContent = mode === "add" ? "Save parameter" : "Save changes";
     document.querySelector("[data-parameter-submit]").hidden = readOnly;
     document.querySelector("[data-parameter-error]").hidden = true;
-    document.querySelector("[data-parameter-fields]").innerHTML = makeParameterFields(parameter || { testId: activeTestId, status: "Active" }, readOnly);
+    document.querySelector("[data-parameter-fields]").innerHTML = makeParameterFields(parameter || { testId: activeTestId, status: "Active" }, readOnly, locked);
+    if (locked) document.querySelector("[data-parameter-fields]").insertAdjacentHTML("afterbegin", '<p class="muted-note full-width">This parameter is in use. Only clinical significance can be changed.</p>');
     if (readOnly) {
       document.querySelector("[data-parameter-fields]").insertAdjacentHTML("beforeend", makeField({ key: "recordId", label: "Record ID" }, parameter.id, true));
       form.querySelector('[data-action="close-parameter-dialog"]')?.focus();
@@ -1072,9 +1180,12 @@
     if (!requirePatientProfile()) return;
     const form = event.currentTarget;
     if (!form.reportValidity()) return;
-    const data = Object.fromEntries(new FormData(form).entries());
+    let data = Object.fromEntries(new FormData(form).entries());
     const existing = editingRecordId ? state.parameters.find(item => item.id === editingRecordId) : null;
-    if (existing && blockIfInUse("parameters", existing, "edit")) return;
+    if (existing) {
+      data = restrictMasterChanges("parameters", existing, data);
+      if (!data) return;
+    }
     const previous = existing ? { ...existing } : null;
     if (existing) Object.assign(existing, data);
     else state.parameters.push({ ...data, id: createId("PARAM"), status: data.status || "Active" });
@@ -3888,6 +3999,152 @@
     renderAbnormal();
   }
 
+  let editingDietId = null;
+
+  function dietRange(items) {
+    return items.reduce((total, item) => {
+      const food = state.calorieChart.find(entry => entry.id === item.foodId);
+      if (!food) throw new Error(`Missing calorie chart item ${item.foodId}.`);
+      total.min += food.caloriesMin * item.servings;
+      total.max += food.caloriesMax * item.servings;
+      return total;
+    }, { min: 0, max: 0 });
+  }
+
+  function dietRangeText(range) {
+    const format = number => Number(number.toFixed(2)).toLocaleString();
+    return `${format(range.min)}–${format(range.max)} kcal`;
+  }
+
+  function addDietRow(item = {}) {
+    const row = document.createElement("div");
+    row.className = "rx-row";
+    row.dataset.dietRow = "";
+    const foods = state.calorieChart.filter(food => food.status !== "Deleted" || food.id === item.foodId);
+    row.innerHTML = `<label class="form-field">Food and listed serving<select name="foodId" required><option value="">Select food...</option>${foods.map(food => `<option value="${htmlEscape(food.id)}"${food.id === item.foodId ? " selected" : ""}>${htmlEscape(food.name)} · ${htmlEscape(food.serving)} · ${htmlEscape(food.category)} (${htmlEscape(food.caloriesMin)}–${htmlEscape(food.caloriesMax)} kcal)</option>`).join("")}</select></label><label class="form-field">Number of listed servings<input type="number" name="servings" min="0.01" step="any" value="${htmlEscape(item.servings ?? 1)}" required></label><button type="button" class="button button-secondary button-compact" data-diet-remove>Remove</button>`;
+    document.querySelector("[data-diet-items]").append(row);
+  }
+
+  function resetDiet() {
+    const form = document.querySelector("[data-diet-form]");
+    form.reset();
+    editingDietId = null;
+    form.elements.dietDate.value = todayInput();
+    form.elements.dietDate.max = todayInput();
+    document.querySelector("[data-diet-items]").innerHTML = "";
+    addDietRow();
+    document.querySelector("[data-diet-heading]").textContent = "Add day's diet";
+    document.querySelector("[data-diet-cancel]").hidden = true;
+    document.querySelector("[data-diet-error]").hidden = true;
+    document.querySelector("[data-diet-total]").textContent = "";
+  }
+
+  function renderDiet() {
+    const entries = state.dietDays.filter(entry => entry.patientId === patientKey()).sort((a, b) => b.dietDate.localeCompare(a.dietDate));
+    const body = document.querySelector("[data-diet-body]");
+    body.innerHTML = entries.map(entry => {
+      const foods = entry.items.map(item => {
+        const food = state.calorieChart.find(candidate => candidate.id === item.foodId);
+        return `${food ? `${food.name} (${food.serving})` : "Missing food"} × ${item.servings}`;
+      });
+      let total;
+      try { total = dietRangeText(dietRange(entry.items)); }
+      catch (error) { console.error("Unable to calculate diet entry:", error); total = "Unavailable: missing food"; }
+      return `<tr><td>${htmlEscape(entry.dietDate)}</td><td class="wrap-cell">${foods.map(htmlEscape).join("<br>")}</td><td>${htmlEscape(total)}</td><td class="wrap-cell">${htmlEscape(entry.notes || "—")}</td><td><button class="table-action" type="button" data-diet-view="${htmlEscape(entry.id)}">View</button>${canManageRecords() ? `<button class="table-action" type="button" data-diet-edit="${htmlEscape(entry.id)}">Edit</button><button class="table-action delete" type="button" data-diet-delete="${htmlEscape(entry.id)}">Delete</button>` : ""}</td></tr>`;
+    }).join("");
+    document.querySelector("[data-diet-count]").textContent = `${entries.length} entries`;
+    document.querySelector("[data-diet-empty]").hidden = entries.length > 0;
+  }
+
+  function saveDiet(event) {
+    event.preventDefault();
+    if (!requirePatientProfile()) return;
+    const form = event.currentTarget;
+    const error = document.querySelector("[data-diet-error]");
+    const fail = text => { error.textContent = text; error.hidden = false; };
+    const dietDate = form.elements.dietDate.value;
+    if (!dietDate || dietDate > todayInput()) return fail("Select a date that is not in the future.");
+    if (state.dietDays.some(day => day.patientId === patientKey() && day.dietDate === dietDate && day.id !== editingDietId)) return fail("A diet entry already exists for this date. Edit that entry instead.");
+    const items = [];
+    for (const row of form.querySelectorAll("[data-diet-row]")) {
+      const foodId = row.querySelector('[name="foodId"]').value;
+      const servings = Number(row.querySelector('[name="servings"]').value);
+      if (!state.calorieChart.some(food => food.id === foodId && food.status !== "Deleted") || !Number.isFinite(servings) || servings <= 0) return fail("Each row needs an available food and a positive number of servings.");
+      items.push({ foodId, servings });
+    }
+    if (!items.length) return fail("Add at least one food.");
+    const entry = { id: editingDietId || createId("DIET"), patientId: patientKey(), dietDate, notes: form.elements.notes.value.trim(), items };
+    const index = state.dietDays.findIndex(day => day.id === editingDietId && day.patientId === patientKey());
+    const previous = index >= 0 ? state.dietDays[index] : null;
+    if (index >= 0) state.dietDays[index] = entry; else state.dietDays.push(entry);
+    if (!saveState()) {
+      if (previous) state.dietDays[index] = previous; else state.dietDays.pop();
+      return;
+    }
+    resetDiet();
+    renderDiet();
+    showToast("Diet entry saved.");
+  }
+
+  function updateDietTotal() {
+    const rows = [...document.querySelectorAll("[data-diet-row]")];
+    const items = rows.map(row => ({ foodId: row.querySelector('[name="foodId"]').value, servings: Number(row.querySelector('[name="servings"]').value) }));
+    const valid = items.length && items.every(item => state.calorieChart.some(food => food.id === item.foodId && food.status !== "Deleted") && Number.isFinite(item.servings) && item.servings > 0);
+    document.querySelector("[data-diet-total]").textContent = valid ? `Estimated total: ${dietRangeText(dietRange(items))}` : "";
+  }
+
+  async function initDiet() {
+    renderAppHeader("diet");
+    const form = document.querySelector("[data-diet-form]");
+    const canEdit = canManageRecords();
+    document.querySelector("[data-diet-access]").hidden = canEdit;
+    const loaded = await ensureCalorieChart();
+    document.querySelector("[data-diet-form-card]").hidden = !canEdit || !loaded;
+    if (loaded) resetDiet();
+    renderDiet();
+    form.addEventListener("submit", saveDiet);
+    form.addEventListener("input", updateDietTotal);
+    form.addEventListener("change", updateDietTotal);
+    document.addEventListener("click", event => {
+      if (event.target.closest("[data-diet-add]")) addDietRow();
+      const remove = event.target.closest("[data-diet-remove]");
+      if (remove) { remove.closest("[data-diet-row]").remove(); updateDietTotal(); }
+      if (event.target.closest("[data-diet-cancel]")) resetDiet();
+      const view = event.target.closest("[data-diet-view]");
+      const edit = event.target.closest("[data-diet-edit]");
+      const del = event.target.closest("[data-diet-delete]");
+      const id = view?.dataset.dietView || edit?.dataset.dietEdit || del?.dataset.dietDelete;
+      const entry = state.dietDays.find(day => day.id === id && day.patientId === patientKey());
+      if (!entry) return;
+      if (view) {
+        let total;
+        try { total = dietRangeText(dietRange(entry.items)); }
+        catch (error) { console.error("Unable to calculate diet entry:", error); total = "Unavailable: missing food"; }
+        showDetails("Day's diet", [["Date", entry.dietDate], ...entry.items.map(item => {
+          const food = state.calorieChart.find(candidate => candidate.id === item.foodId);
+          return ["Food", `${food ? `${food.name} (${food.serving})` : "Missing food"} × ${item.servings}`];
+        }), ["Estimated calories", total], ["Notes", entry.notes || "—"]]);
+      } else if (edit && requirePatientProfile()) {
+        editingDietId = entry.id;
+        form.elements.dietDate.value = entry.dietDate;
+        form.elements.notes.value = entry.notes;
+        document.querySelector("[data-diet-items]").innerHTML = "";
+        entry.items.forEach(addDietRow);
+        updateDietTotal();
+        document.querySelector("[data-diet-heading]").textContent = "Edit day's diet";
+        document.querySelector("[data-diet-cancel]").hidden = false;
+        form.scrollIntoView({ block: "center" });
+      } else if (del && requirePatientProfile() && window.confirm("Delete this diet entry?")) {
+        const index = state.dietDays.indexOf(entry);
+        state.dietDays.splice(index, 1);
+        if (!saveState()) { state.dietDays.splice(index, 0, entry); return; }
+        if (editingDietId === entry.id) resetDiet();
+        renderDiet();
+        showToast("Diet entry deleted.");
+      }
+    });
+  }
+
   function init() {
     state = loadState();
     if (!migratePrescriptions()) return;
@@ -3929,12 +4186,14 @@
     if (page === "prescriptions") initPrescriptions();
     if (page === "interventions") initInterventionReports();
     if (page === "inpatient") initInpatient();
+    if (page === "diet") initDiet();
     if (page === "tests") {
       renderAppHeader(page);
       renderTests("");
       ensureCatalog().then(changed => { if (changed) renderTests(document.querySelector("[data-test-search]").value); });
     }
     if (page === "groups") {
+      ensureCalorieChart().then(changed => { if (changed) renderGroups(); });
       ensureCatalog().then(changed => { if (changed) renderGroups(); });
       ensureVitals().then(changed => { if (changed) renderGroups(); });
       ensureSymptoms().then(changed => { if (changed) renderGroups(); });

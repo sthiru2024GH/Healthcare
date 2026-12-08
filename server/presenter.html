@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Presenter access | MediPulse</title>
+  <link rel="stylesheet" href="/presenter.css">
+  <script src="/presenter.js" defer></script>
+</head>
+<body>
+  <main>
+    <h1>Presenter access</h1>
+    <p>Sign in to open the guided demo. This is separate from the prototype's local demo profile.</p>
+    <form id="presenter-form">
+      <label>Presenter username <input name="username" autocomplete="username" required maxlength="128"></label>
+      <label>Presenter password <input name="password" type="password" autocomplete="current-password" required maxlength="256"></label>
+      <p id="message" role="alert" hidden></p>
+      <button type="submit">Sign in</button>
+    </form>
+    <p><a href="/">Open the demo if already signed in</a></p>
+    <button id="sign-out" type="button">Sign out of presenter access</button>
+    <p>Use synthetic data only. This prototype is not for clinical use.</p>
+  </main>
+</body>
+</html>

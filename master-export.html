@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Export reference masters | MediPulse</title>
+  <link rel="stylesheet" href="css/styles.css?v=26">
+  <script src="js/master-export.js" defer></script>
+</head>
+<body>
+  <main class="workspace-main">
+    <section class="card" style="padding: 2rem">
+      <h1>Export reference masters</h1>
+      <p>Open this page in the original browser and at the same address and port as the existing data. The export excludes patient profiles, patient events and symptoms.</p>
+      <p><strong>Review the downloaded file before uploading it.</strong> Names, addresses and free-text master fields can still contain personal or sensitive information. Do not upload any such data to the demo database.</p>
+      <button class="button button-primary" type="button" id="export-masters">Download master export</button>
+      <p id="export-message" role="status"></p>
+    </section>
+  </main>
+</body>
+</html>

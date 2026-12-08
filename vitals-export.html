@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Export demo vitals | MediPulse</title>
+  <link rel="stylesheet" href="css/styles.css?v=26">
+  <script src="js/vitals-export.js" defer></script>
+</head>
+<body>
+  <main class="workspace-main">
+    <section class="card" style="padding: 2rem">
+      <h1>Export synthetic vitals</h1>
+      <p>Sign in as the patient in the original browser and origin before opening this page. Only that patient's readings and the referenced vital definitions and limit bands will be exported. No browser data is changed.</p>
+      <p>Browser storage is separate for each browser, port and host. If the expected profile or readings are missing, use the original address where the data was recorded.</p>
+      <p>Use synthetic data only. The downloaded JSON contains patient profile details and readings; keep it private and do not commit or share it.</p>
+      <button class="button button-primary" type="button" id="export">Download vitals export</button>
+      <p id="message" role="status"></p>
+      <a href="vitals.html">Back to vitals</a>
+    </section>
+  </main>
+</body>
+</html>

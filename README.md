@@ -12,6 +12,26 @@ python -m http.server 8000
 
 Open [http://localhost:8000/index.html](http://localhost:8000/index.html). Node.js or PHP static servers also work. Pages load `js/app.js?v=N` and `css/styles.css?v=N`; after an update, hard-refresh (Ctrl+F5).
 
+### Presenter access server
+
+The optional Node.js server gates the entire prototype behind a separate single-presenter sign-in. It requires Node.js 20 or later. Install the project dependencies with `npm ci`; the PostgreSQL client is used by the manual vitals importer, not by the presenter server. In PowerShell, from the project root:
+
+```powershell
+$env:PRESENTER_USERNAME = "presenter"
+$env:PRESENTER_PASSWORD = node -e "console.log(require('node:crypto').randomBytes(32).toString('base64url'))"
+$env:APP_ORIGIN = "http://localhost:3000"
+$env:PRESENTER_PASSWORD
+npm start
+```
+
+Inspect the printed password privately and use it at [http://localhost:3000/presenter](http://localhost:3000/presenter). Do not share it in chat or commit it. The server refuses to start without a username and a password of at least 24 characters. The password should be randomly generated, not a reused personal password. Keep the terminal running while using the app.
+
+For Render, create a **Web Service** from this repository with build command `npm install` and start command `npm start`. Set `NODE_ENV` to `production`, and set `PRESENTER_USERNAME` and a long random `PRESENTER_PASSWORD` as secret environment variables in Render. Render supplies `PORT` and `RENDER_EXTERNAL_URL`; if using a custom domain, set `APP_ORIGIN` to the exact HTTPS origin used by the browser (no trailing slash). Restart the service after changing credentials. The app code must be committed and pushed before Render can deploy it.
+
+Open `/presenter` on the service to sign in or sign out of presenter access. The existing app's profile screen is a separate **unverified demo profile**; use dummy values there, never the presenter password. Closing that profile does not sign out the presenter session. Presenter sessions are held in server memory, expire after eight hours, and are lost on service restart or Render free-tier spin-down; sign in again when needed. The server has a per-process sign-in attempt limit, not a distributed authentication system or MFA.
+
+This server does not yet connect to PostgreSQL, import data, or implement patient authorization. The current patient profile and records still live in each browser. Keep using synthetic data only. Do not use the static Python server for the hosted demo: it does not provide presenter access protection.
+
 ## Screens
 
 | File | Purpose |
@@ -24,6 +44,7 @@ Open [http://localhost:8000/index.html](http://localhost:8000/index.html). Node.
 | `receipts.html` | Patient-entered medicine receipts without a linked order |
 | `safety-stock.html` | Patient-specific estimated stock and suggested orders using manually entered lead times |
 | `symptoms.html` | Symptom events, with suggested diagnostic tests |
+| `days-diet.html` | Daily foods, serving quantities and estimated minimum–maximum calories |
 | `prescriptions.html` | Prescriptions: practitioner, diagnoses requested, medications (period, meal dependency, unit) |
 | `interventions.html` | Patient-entered intervention reports with flexible observations and narrative sections |
 | `inpatient.html` | Inpatient admission and discharge entry and history |
@@ -41,6 +62,8 @@ Shared behaviour lives in `js/app.js`, shared styling in `css/styles.css`.
 
 Practice type, Prescription type (one or more practice types), Specialization, User profile, Facility type, **Facilities** (type, name, multi-line address), Tests, Health parameters (filtered by test category), **Limit bands**, Vital categories, Vitals, Symptoms, Symptom diagnostic tests, Intervention method, Practitioners.
 
+The Calorie chart master contains the supplied South Indian food chart. Each row represents a listed serving and its minimum–maximum calorie estimate; similar foods with different serving sizes remain separate.
+
 ## Rules implemented
 
 - **Roles:** only the Patient can add, edit or delete. Other roles are View-only (client-side only). Care-giver data entry is planned.
@@ -48,7 +71,7 @@ Practice type, Prescription type (one or more practice types), Specialization, U
 - **Dependent masters** appear after their parent in forms (e.g. Facility type before Facility).
 - **Prescription type master:** Patients add named types and select one or more practice types. Prescription entry offers types assigned to the practitioner's practice. The type named Clinical (case-insensitive) uses the medication and lab workflow; all other types use intervention details. A type in use cannot be edited or deleted.
 - **Test subgroups:** Tests are classified as Clinical or Interventional. Existing tests without a subgroup are treated as Clinical without rewriting them. New tests select a subgroup, which is fixed after creation. Clinical parameters, prescriptions, lab entry, and the Tests & Parameters studio use Clinical tests only. Intervention reports select a prescribed intervention line rather than a test; historical test references are retained.
-- **Master-record lock:** once a master record is used by any detail record, it cannot be edited or deleted until those detail records are removed. Examples: a Facility used by a lab result, a Parameter or Vital that has limit bands, a prescription referenced by lab results.
+- **Master-record lock:** a referenced master cannot be deleted or have its identity, relationships, status, units, ranges, thresholds, or other interpretation-sensitive fields changed. Descriptive fields remain editable where available: practice-type and test descriptions; specialization clinical scope; facility-type description and capabilities; parameter and vital clinical significance; and symptom-test purpose. Masters without such fields remain fully locked. CSV imports preserve protected fields on in-use records and report skipped changes. Prescription and detail-record link restrictions remain unchanged. These controls are client-side only.
 - **Dates:** future-dated entries are rejected. No default date range is applied to lists (From/To start blank and show everything; the Medication Log view date blank means all dates).
 - **Prescriptions and schedule:** Existing prescriptions are classified Clinical. Patients can close or reopen a prescription in its history. The latest Clinical prescription by issue date for each practitioner determines the schedule; if it is closed, no older prescription is automatically resumed. Other types do not displace Clinical prescriptions or supply lab requests. Prescription type is fixed after saving. Previously saved Clinical prescriptions without a master link can still be edited as Clinical.
 - **Interventions:** Existing intervention prescriptions are migrated into the shared prescription list as Interventional, with their IDs, intervention items and symptom snapshots retained. A backup of the original intervention records is retained in browser storage; migration is saved atomically. New non-Clinical prescriptions use intervention method and clinical name fields, with optional links to recorded symptom events. Report entry is separate from prescriptions and Clinical Trends.
@@ -63,6 +86,7 @@ Practice type, Prescription type (one or more practice types), Specialization, U
 - **Stock limitations:** Unrecorded receipts and purchases, adjustments, outstanding orders and unlogged consumption are not included. Estimates can differ from physical stock, and suggestions can repeat until the receipt is recorded. System-suggested lead time remains unavailable without linked order/receipt history. Medicines are matched by name, not formulation or strength; check physical stock and concurrent prescriptions. Not for clinical use.
 - **Advanced Analytics:** Search and select multiple recorded lab parameters for the current patient. Each chart uses its own unit and vertical scale based on its readings, which remains visible while scrolling; reference ranges are not shown. As in Lab Test Trend, charts show only that parameter's recorded dates, equally spaced rather than proportional to elapsed time. Charts scroll independently; their date labels and positions can differ. The plotted points are actual readings; connecting lines do not represent additional measurements, and comparisons do not establish causation. Selection lasts only for the current page visit. The existing Trends page is unchanged.
 - **Vitals:** a saved record needs at least one reading. Several records may share a timestamp, and the date/time can be edited.
+- **Day's diet:** One entry per patient and date records one or more chart items and positive numbers of the listed servings. Estimated minimum and maximum totals sum each quantity multiplied by its range. Patients can add, edit and delete; other roles are view-only. A chart item used in a diet entry cannot be edited or deleted. The chart is initialized from `data/south_indian_calorie_chart.csv` and saved in browser storage; migration 005 and the separate seed prepare PostgreSQL but do not connect it to the app. Estimates depend on preparation and portion size and are not dietary or clinical advice.
 - **Lab tests:** choose facility, test, then *Requested by* (Self or a practitioner); a practitioner's requested diagnoses from their prescriptions can be linked. At least one value is required.
 
 ### Limit bands
@@ -76,6 +100,7 @@ Seed CSVs in `data/`, loaded on first run and re-importable by Patients:
 - `master_health_parameters_reference_limits.csv`: categories, parameters, units, male/female limits
 - `daily_vitals_reference_limits.csv`: vitals (includes Body Weight)
 - `symptom_driven_diagnostic_tests.csv`: symptoms and diagnostic tests
+- `south_indian_calorie_chart.csv`: user-provided food names, serving sizes and estimated calorie ranges
 
 Everything is stored in browser local storage:
 
@@ -88,9 +113,19 @@ Everything is stored in browser local storage:
 
 Clearing browser storage resets the sample data.
 
+## PostgreSQL schema groundwork
+
+The initial PostgreSQL migrations are in [`database/migrations`](./database/migrations), with apply instructions and prototype-ID mapping in [`database/README.md`](./database/README.md). They define the first slice—patients, reference masters, prescriptions, vitals, and lab results—but are **not connected to the app yet**. The browser UI continues to use local storage until a server API and the remaining workflows are implemented.
+
+The same [database guide](./database/README.md#load-the-reference-data) explains how to load the built-in practice and facility types and the lab and vital CSV catalogues into PostgreSQL. Loading the reference data does not import browser records or connect the app to the database.
+
+For existing synthetic vitals, see [export and import instructions](./database/README.md#export-and-import-one-patients-vitals). The import is manual and transactional; the app remains browser-backed until the API integration is complete.
+
+For browser reference masters, see the [master import instructions](./database/README.md#import-reviewed-browser-master-data). Review the exported file for personal information before uploading it; patient records and events are not included.
+
 ## Important limitations
 
-This is a UI prototype only. It has no server, real authentication, authorization, encryption, audit service, email verification, captcha, password recovery, or validated clinical decision support. Sign-in accepts demo values and does not verify credentials. Role rules are a client-side demonstration, not security. Never enter real credentials or protected health information. Limit bands and badges are informational and not clinical advice. The prototype is not HIPAA compliant or for clinical use.
+This is a UI prototype only. The optional presenter server provides a single shared access gate, but there is no patient authentication or authorization, database-backed app, audit service, email verification, captcha, password recovery, or validated clinical decision support. The separate demo-profile sign-in accepts demo values and does not verify credentials; its role rules are a client-side demonstration, not security. Never enter real credentials in the demo profile or protected health information anywhere in the prototype. Limit bands and badges are informational and not clinical advice. The prototype is not HIPAA compliant or for clinical use.
 
 ## Planned
 
